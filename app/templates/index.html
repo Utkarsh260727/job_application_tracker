@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+<main class="container">
+  <header class="topbar">
+    <div><p class="eyebrow">CAREER ORGANIZER</p><h1>Job Application Tracker</h1>
+    <p class="subtitle">Keep every opportunity in one place.</p></div>
+    <span class="date-pill">Today · {{ today }}</span>
+  </header>
+
+  <section class="stats">
+    {% for status in statuses %}
+    <article class="stat-card"><span class="stat-label">{{ status }}</span>
+      <strong>{{ counts[status] }}</strong><span class="stat-caption">applications</span>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">NEW OPPORTUNITY</p><h2>Add an application</h2></div></div>
+    <form action="/applications" method="post" class="application-form">
+      <label>Company<input name="company" placeholder="e.g. Acme Technologies" required maxlength="100"></label>
+      <label>Job title<input name="role" placeholder="e.g. Python Developer" required maxlength="100"></label>
+      <label>Applied date<input type="date" name="applied_on" value="{{ today }}" required></label>
+      <label>Status<select name="status">{% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}</select></label>
+      <label class="full-width">Notes<input name="notes" placeholder="Recruiter contact, next steps, or reminders"></label>
+      <button type="submit">+ Add application</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">YOUR PIPELINE</p><h2>Applications</h2></div>
+    <span class="total">{{ applications|length }} total</span></div>
+    {% if applications %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Company / Role</th><th>Applied on</th><th>Status</th><th>Update status</th><th></th></tr></thead>
+      <tbody>{% for item in applications %}
+      <tr>
+        <td><strong>{{ item.company }}</strong><span class="role">{{ item.role }}</span>
+          {% if item.notes %}<span class="notes">{{ item.notes }}</span>{% endif %}</td>
+        <td>{{ item.applied_on.strftime('%d %b %Y') }}</td>
+        <td><span class="status status-{{ item.status|lower }}">{{ item.status }}</span></td>
+        <td><form action="/applications/{{ item.id }}/status" method="post" class="inline-form">
+          <select name="status" aria-label="Update status for {{ item.company }}">
+          {% for status in statuses %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+          </select><button class="small-button" type="submit">Save</button></form></td>
+        <td><form action="/applications/{{ item.id }}/delete" method="post" onsubmit="return confirm('Delete this application?')">
+          <button class="delete-button" type="submit">Delete</button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">↗</div><h3>Your pipeline starts here</h3>
+    <p>Add your first application using the form above.</p></div>
+    {% endif %}
+  </section>
+  <footer>Built with Python · FastAPI · SQLite · HTML & CSS</footer>
+</main>
+</body>
+</html>
